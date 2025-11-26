@@ -1,4 +1,4 @@
 service: web-app
-replicas: 3
+replicas: 4
 environment: staging
 enableCache: true
