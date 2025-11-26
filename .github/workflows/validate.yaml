@@ -1,0 +1,39 @@
+name: Validate App Config
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Validate YAML schema
+        run: |
+          python3 - << 'EOF'
+          import yaml, sys
+
+          with open("app-config.yaml") as f:
+              data = yaml.safe_load(f)
+
+          required = ["service", "replicas", "environment"]
+          missing = [key for key in required if key not in data]
+
+          if missing:
+              print("Missing keys:", missing)
+              sys.exit(1)
+
+          if not isinstance(data["replicas"], int):
+              print("replicas must be an integer")
+              sys.exit(1)
+
+          if data["environment"] not in ["dev", "staging", "prod"]:
+              print("Invalid environment:", data["environment"])
+              sys.exit(1)
+
+          print("Config is valid:", data)
+          EOF
